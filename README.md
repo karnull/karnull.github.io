@@ -15,6 +15,11 @@ working on it.
 Tailwind is configured in `src/index.css`; there is no separate Tailwind config
 file.
 
+## Terminal
+
+`curl -sL karsh.page/terminal | sh` runs the site's shell version, which lives
+in `public/terminal.d/`. See [its README](public/terminal.d/README.md).
+
 ## Dependency updates
 
 Renovate keeps dependencies current and is set to group every update, majors
