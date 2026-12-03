@@ -75,12 +75,15 @@ boot_sequence() {
     boot_step_ice "slipping past the black wall" "bypassed" || return 1
     boot_step "syncing neural link" "synced" || return 1
 
-    printf '\n   %s$ whoami%s\n   %s%s' "$C_DIM" "$C_RESET" "$C_GREEN" "$C_BOLD"
+    printf '\n   %s# reaching %s%s%s' "$C_DIM" "$C_RESET" "$C_GREEN" "$C_BOLD"
     boot_tick 4 || return 1
     boot_type "Karnull" || return 1
     boot_tick 8 || return 1
     boot_erase 4 || return 1
     boot_type "sh" || return 1
+    printf '%s\n   %s# %s%s' "$C_RESET" "$C_DIM" "$C_RESET" "$C_GREEN"
+    boot_tick 6 || return 1
+    boot_type "welcome to the karshosphere, $TUI_USER :-)" || return 1
     printf '%s\n' "$C_RESET"
     boot_tick 10 || return 1
 }
