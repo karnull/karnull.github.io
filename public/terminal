@@ -24,6 +24,7 @@ TUI_BASE="${TERMINAL_BASE:-https://karsh.page}"
 TUI_ROOT="$TUI_BASE/terminal.d"
 TUI_LOCAL="${TERMINAL_LOCAL:-}"
 TUI_EXIT=0
+TUI_USER=$(whoami 2>/dev/null || printf '%s' "${USER:-guest}")
 
 # Running from a checkout? Then prefer the files next to this script.
 if [ -z "$TUI_LOCAL" ] && [ -f "${0:-}" ] && [ -f "$(dirname -- "$0")/terminal.d/lib/ui.sh" ]; then
@@ -143,6 +144,7 @@ fi
 
 while [ "$TUI_EXIT" -eq 0 ]; do
     ui_banner
+    printf '\n   %sHello %s.%s\n' "$C_GREEN" "$TUI_USER" "$C_RESET"
     printf '\n'
 
     ui_menu "up/down or j/k move . enter select . q quit" \
@@ -174,4 +176,4 @@ while [ "$TUI_EXIT" -eq 0 ]; do
 done
 
 ui_banner
-printf '\n   %sGoodbye Karsh...%s\n\n' "$C_GREEN" "$C_RESET"
+printf '\n   %sGoodbye %s...%s\n\n' "$C_GREEN" "$TUI_USER" "$C_RESET"
