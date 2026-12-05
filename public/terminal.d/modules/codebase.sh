@@ -10,13 +10,14 @@ codebase_open() {
     return 1
 }
 
-# codebase_rows <file> <columns> -- one menu row per project, each description
-# clipped to a single screen line: a wrapped row throws off the menu's redraw.
+# codebase_rows <file> <columns> <kind> -- one menu row per entry of that kind,
+# each description clipped to a single screen line: a wrapped row throws off
+# the menu's redraw.
 codebase_rows() {
-    awk -F'|' -v cols="$2" '
+    awk -F'|' -v cols="$2" -v kind="$3" '
         /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
         { for (i = 1; i <= NF; i++) gsub(/^[ \t]+|[ \t]+$/, "", $i) }
-        $2 != "projects" { next }
+        $2 != kind { next }
         { label = length($1) > 16 ? length($1) : 16
           room = cols - 7 - label
           desc = $3 "  " $6
@@ -35,11 +36,18 @@ codebase_main() {
         ui_note "mirrors $TUI_BASE/codebase"
         printf '\n'
 
-        set -- "--|projects|"
+        set -- "--|tools|"
         while IFS= read -r _row; do
             set -- "$@" "$_row"
         done <<ROWS
-$(codebase_rows "$_f" "$(ui_cols)")
+$(codebase_rows "$_f" "$(ui_cols)" projects)
+ROWS
+
+        set -- "$@" "--|plugins|"
+        while IFS= read -r _row; do
+            set -- "$@" "$_row"
+        done <<ROWS
+$(codebase_rows "$_f" "$(ui_cols)" plugins)
 ROWS
 
         set -- "$@" "__back|back|"

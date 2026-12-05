@@ -1,6 +1,11 @@
 import catalog from "../../public/terminal.d/data/codebase.list?raw";
 
-export type Grade = "projects" | "scripts" | "templates" | "contributions";
+export type Grade =
+  | "projects"
+  | "plugins"
+  | "scripts"
+  | "templates"
+  | "contributions";
 
 export interface CodePost {
   heading: string;

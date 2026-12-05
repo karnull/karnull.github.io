@@ -9,7 +9,8 @@ import { ChevronDown } from "lucide-react";
 import { codebasePosts, type CodePost, type Grade } from "@/lib/codebase";
 
 const gradeLabels: Record<Grade, string> = {
-  projects: "Tools & Plugins",
+  projects: "Tools",
+  plugins: "Plugins",
   scripts: "Scripts",
   templates: "Scaffolding",
   contributions: "Contributions",
@@ -17,6 +18,7 @@ const gradeLabels: Record<Grade, string> = {
 
 const grades: Grade[] = [
   "projects",
+  "plugins",
   "scripts",
   "templates",
   "contributions",
@@ -57,6 +59,7 @@ const CodePostCard = ({ post }: { post: CodePost }) => (
 const Codebase = () => {
   const [openGrades, setOpenGrades] = useState<Record<Grade, boolean>>({
     projects: true,
+    plugins: true,
     scripts: false,
     templates: false,
     contributions: false,

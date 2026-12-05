@@ -3,19 +3,21 @@
 # codebase screen reads it from here.
 # name | kind | year | url | tags | description
 #
-# kind is the page section: projects or scripts. The terminal shows only
-# projects; scripts it installs from scripts.list instead. Rows appear in file
-# order within their kind. Tags are comma-separated. No field may contain "|".
+# kind is the page section: projects (tools), plugins, scripts, templates or
+# contributions. The terminal shows only projects and plugins; scripts it
+# installs from scripts.list instead. Rows appear in file order within their
+# kind. Tags are comma-separated. No field may contain "|".
 AnonSurf-plus              | projects | 2026 | https://github.com/karnull/AnonSurf-plus | macOS, Tor | Parrot OS's AnonSurf for macOS, routing the system's traffic through Tor.
-switchboard.nvim           | projects | 2026 | https://github.com/karnull/switchboard.nvim | Lua, Neovim, tmux | One keybind, different actions. Binds per-project automations to a single key.
-tmux-telemetry             | projects | 2026 | https://github.com/karnull/tmux-telemetry | Go, tmux | Keeps a log of where the working day goes, from tmux session, window and pane switches, without changing how you work.
+switchboard.nvim           | plugins  | 2026 | https://github.com/karnull/switchboard.nvim | Lua, Neovim, tmux | One keybind, different actions. Binds per-project automations to a single key.
+herdr-index                | plugins  | 2026 | https://github.com/karnull/herdr-index | Shell, awk, herdr | Numbers herdr workspaces and tabs by their position, the way tmux numbers sessions and windows.
+tmux-telemetry             | plugins  | 2026 | https://github.com/karnull/tmux-telemetry | Go, tmux | Keeps a log of where the working day goes, from tmux session, window and pane switches, without changing how you work.
 datakrash                  | projects | 2026 | https://github.com/karnull/datakrash | Python, systemd, ntfy | Tracks your activity across services and, when you go quiet, checks in over ntfy before alerting a contact.
 osc52pty                   | projects | 2026 | https://github.com/karnull/osc52pty | Go, macOS | Workaround that brings OSC 52 clipboard copying to Terminal.app.
 OpenNetics - Capture-SRM   | projects | 2026 | https://github.com/OpenNetics/Capture-SRM | Python, Qt, SciPy, NumPy | Reads raw sensor values over serial, records gestures and builds machine learning models from them.
-tokyoburn.nvim             | projects | 2024 | https://github.com/karnull/tokyoburn.nvim | Lua, Neovim | Red-themed fork of folke/tokyonight.nvim.
-only-tmux.nvim             | projects | 2024 | https://github.com/karnull/only-tmux.nvim | Lua, Neovim, tmux | A Neovim keybind for :only that works on tmux panes too.
-tnotify                    | projects | 2026 | https://github.com/karnull/tnotify | Go, tmux | Notifications shown as a tmux overlay.
-ifdef.nvim                 | projects | 2026 | https://github.com/karnull/ifdef.nvim | Lua, Neovim, C/C++ | Maps nested #ifdef blocks in C and C++ files, with a tree view and labels for matching #endif lines.
+tokyoburn.nvim             | plugins  | 2024 | https://github.com/karnull/tokyoburn.nvim | Lua, Neovim | Red-themed fork of folke/tokyonight.nvim.
+only-tmux.nvim             | plugins  | 2024 | https://github.com/karnull/only-tmux.nvim | Lua, Neovim, tmux | A Neovim keybind for :only that works on tmux panes too.
+tnotify                    | plugins  | 2026 | https://github.com/karnull/tnotify | Go, tmux | Notifications shown as a tmux overlay.
+ifdef.nvim                 | plugins  | 2026 | https://github.com/karnull/ifdef.nvim | Lua, Neovim, C/C++ | Maps nested #ifdef blocks in C and C++ files, with a tree view and labels for matching #endif lines.
 trash                      | projects | 2024 | https://github.com/karnull/trash | Go | Deletes files to the system trash, lists what's there and restores them by ID.
 smonitor                   | projects | 2025 | https://github.com/karnull/smonitor | C++, Arduino, Serial Communication | Terminal serial monitor with timestamps and saving straight to file.
 fetch                      | projects | 2021 | https://github.com/karnull/fetch | Shell | Collection of minimal system fetch scripts.
