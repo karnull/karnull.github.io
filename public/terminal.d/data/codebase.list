@@ -9,6 +9,7 @@
 # kind. Tags are comma-separated. No field may contain "|".
 AnonSurf-plus              | projects | 2026 | https://github.com/karnull/AnonSurf-plus | macOS, Tor | Parrot OS's AnonSurf for macOS, routing the system's traffic through Tor.
 switchboard.nvim           | plugins  | 2026 | https://github.com/karnull/switchboard.nvim | Lua, Neovim, tmux | One keybind, different actions. Binds per-project automations to a single key.
+herdr-index                | plugins  | 2026 | https://github.com/karnull/herdr-index | Shell, awk, herdr | Numbers herdr workspaces and tabs by their position, the way tmux numbers sessions and windows.
 tmux-telemetry             | plugins  | 2026 | https://github.com/karnull/tmux-telemetry | Go, tmux | Keeps a log of where the working day goes, from tmux session, window and pane switches, without changing how you work.
 datakrash                  | projects | 2026 | https://github.com/karnull/datakrash | Python, systemd, ntfy | Tracks your activity across services and, when you go quiet, checks in over ntfy before alerting a contact.
 osc52pty                   | projects | 2026 | https://github.com/karnull/osc52pty | Go, macOS | Workaround that brings OSC 52 clipboard copying to Terminal.app.
