@@ -59,7 +59,7 @@ const CodePostCard = ({ post }: { post: CodePost }) => (
 const Codebase = () => {
   const [openGrades, setOpenGrades] = useState<Record<Grade, boolean>>({
     projects: true,
-    plugins: true,
+    plugins: false,
     scripts: false,
     templates: false,
     contributions: false,
