@@ -99,7 +99,11 @@ sys_place() {
 
     if [ -e "$_dest" ]; then
         _bak="$_dest.bak.$(date +%Y%m%d%H%M%S)"
-        cp -R "$_dest" "$_bak" 2>/dev/null && ui_note "backed up -> $_bak"
+        cp -R "$_dest" "$_bak" 2>/dev/null || {
+            ui_err "cannot back up $_dest -- leaving it untouched"
+            return 1
+        }
+        ui_note "backed up -> $_bak"
     fi
 
     _tmp="$_dest.tui.$$"
