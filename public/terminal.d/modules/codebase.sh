@@ -64,7 +64,7 @@ codebase_detail() {
     _year=$(sys_field "$_line" 3)
     _url=$(sys_field "$_line" 4)
     _tags=$(sys_field "$_line" 5)
-    _desc=$(sys_field "$_line" 6)
+    _summary=$(sys_field "$_line" 6)
 
     while :; do
         ui_banner
@@ -72,7 +72,7 @@ codebase_detail() {
         ui_kv "year" "$_year"
         ui_kv "tags" "$_tags"
         ui_kv "url"  "$_url"
-        printf '\n   %s%s%s\n\n' "$C_WHITE" "$_desc" "$C_RESET"
+        printf '\n   %s%s%s\n\n' "$C_WHITE" "$_summary" "$C_RESET"
 
         ui_menu "enter select . q back" \
             "open|open|open in your browser" \
