@@ -171,9 +171,12 @@ install_configs_menu() {
         printf '\n'
 
         set --
-        while IFS='|' read -r _n _url _dest _desc; do
+        _seen=' '
+        while IFS='|' read -r _n _url _dest _desc _req; do
             case "$_n" in '' | \#*) continue ;; esac
             sys_trim "$_n";    _n=$TRIMMED
+            case "$_seen" in *" $_n "*) continue ;; esac
+            _seen="$_seen$_n "
             sys_trim "$_dest"; _dest=$TRIMMED
             sys_trim "$_desc"; _desc=$TRIMMED
             _dest=$(sys_expand_home "$_dest")
@@ -197,36 +200,113 @@ install_configs_menu() {
     done
 }
 
+# A config spanning several files has one row per file, all under its name.
 install_config_one() {
-    _line=$(sys_row "$1" "$2")
-    [ -z "$_line" ] && return 1
-    _url=$(sys_field "$_line" 2)
-    _dest=$(sys_expand_home "$(sys_field "$_line" 3)")
+    _rows=$(sys_rows "$1" "$2")
+    [ -z "$_rows" ] && return 1
 
     ui_head "install / configs / $2"
-    ui_kv "source" "$_url"
-    ui_kv "target" "$_dest"
-    [ -e "$_dest" ] && ui_warn "target exists -- it will be backed up first"
+    while IFS= read -r _line; do
+        ui_kv "source" "$(sys_field "$_line" 2)"
+        ui_kv "target" "$(sys_expand_home "$(sys_field "$_line" 3)")"
+    done <<ROWS
+$_rows
+ROWS
+    _req=$(sys_field "$(printf '%s\n' "$_rows" | head -n 1)" 5)
+    [ -n "$_req" ] && ui_kv "requires" "$_req or later"
+
+    install_config_ready "$_rows" || { ui_pause; return 1; }
 
     if ui_confirm "install $2 config?"; then
-        sys_place "$_url" "$_dest"
+        install_config_write "$_rows"
     else
         ui_note "skipped"
     fi
     ui_pause
 }
 
+# install_config_ready <rows> -- every source exists and the first row's requirement is met
+install_config_ready() {
+    _ready=0
+    _present=0
+    while IFS= read -r _line; do
+        _url=$(sys_field "$_line" 2)
+        [ -e "$(sys_expand_home "$(sys_field "$_line" 3)")" ] && _present=1
+        net_exists "$_url" || { ui_err "source unavailable: $_url"; _ready=1; }
+    done <<ROWS
+$1
+ROWS
+    sys_requires "$(sys_field "$(printf '%s\n' "$1" | head -n 1)" 5)" || _ready=1
+    [ "$_ready" = 0 ] && [ "$_present" = 1 ] && ui_warn "existing files will be backed up first"
+    return $_ready
+}
+
+# install_config_write <rows> -- download and back up everything before replacing anything
+install_config_write() {
+    if sys_dry; then
+        while IFS= read -r _line; do
+            ui_note "dry-run: $(sys_field "$_line" 2) -> $(sys_expand_home "$(sys_field "$_line" 3)")"
+        done <<ROWS
+$1
+ROWS
+        return 0
+    fi
+
+    _stage="$TUI_CACHE/config"
+    rm -rf "$_stage"
+    mkdir -p "$_stage" || return 1
+
+    _i=0
+    while IFS= read -r _line; do
+        _i=$((_i + 1))
+        _url=$(sys_field "$_line" 2)
+        net_download "$_url" "$_stage/$_i" || { ui_err "download failed: $_url"; return 1; }
+    done <<ROWS
+$1
+ROWS
+
+    _stamp=$(date +%Y%m%d%H%M%S)
+    while IFS= read -r _line; do
+        _dest=$(sys_expand_home "$(sys_field "$_line" 3)")
+        _dir=$(dirname "$_dest")
+        mkdir -p "$_dir" 2>/dev/null || { ui_err "cannot create $_dir -- no file was replaced"; return 1; }
+        [ -e "$_dest" ] || continue
+        cp -R "$_dest" "$_dest.bak.$_stamp" 2>/dev/null || {
+            ui_err "cannot back up $_dest -- no file was replaced"
+            return 1
+        }
+        ui_note "backed up -> $_dest.bak.$_stamp"
+    done <<ROWS
+$1
+ROWS
+
+    _i=0
+    while IFS= read -r _line; do
+        _i=$((_i + 1))
+        _dest=$(sys_expand_home "$(sys_field "$_line" 3)")
+        mv "$_stage/$_i" "$_dest" 2>/dev/null || {
+            ui_err "cannot write $_dest -- files before it were replaced, originals are in the .bak copies"
+            return 1
+        }
+        ui_ok "$_dest"
+    done <<ROWS
+$1
+ROWS
+}
+
 install_configs_all() {
     ui_head "install / configs / all"
     ui_confirm "write every available config?" || { ui_note "skipped"; ui_pause; return 0; }
     printf '\n'
-    while IFS= read -r _line; do
-        case "$_line" in '' | \#*) continue ;; esac
-        _n=$(sys_field "$_line" 1)
-        _url=$(sys_field "$_line" 2)
-        _dest=$(sys_expand_home "$(sys_field "$_line" 3)")
-        sys_place "$_url" "$_dest" || ui_note "  ($_n skipped)"
-    done < "$1"
+    for _n in $(sys_names "$1"); do
+        ui_info "$_n"
+        _rows=$(sys_rows "$1" "$_n")
+        if install_config_ready "$_rows"; then
+            install_config_write "$_rows" || ui_note "  ($_n not installed)"
+        else
+            ui_note "  ($_n skipped)"
+        fi
+    done
     ui_pause
 }
 
@@ -347,9 +427,12 @@ install_cmd() {
 install_list() {
     # install_list <file> <title> <description-field>
     ui_head "$2"
+    _seen=' '
     while IFS= read -r _line; do
         case "$_line" in '' | \#*) continue ;; esac
         _n=$(sys_field "$_line" 1)
+        case "$_seen" in *" $_n "*) continue ;; esac
+        _seen="$_seen$_n "
         _d=$(sys_field "$_line" "$3")
         ui_kv "$_n" "$_d"
     done < "$1"

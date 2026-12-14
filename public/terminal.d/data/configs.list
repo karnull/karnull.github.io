@@ -1,9 +1,23 @@
 # terminal.d/data/configs.list
 # Per-tool configuration files from github.com/karshosphere/dotfiles.
 #
+# A config made of several files has one row per file under the same name;
+# the first row carries the description, and optionally a requirement as
+# "<command> <minimum version>", checked before anything is written.
+#
 # Every entry is probed with a HEAD request before anything is written, so a
 # row whose source has gone shows as unavailable instead of installing junk.
 #
-# name | url | destination | description
-nvim      | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/init.lua   | $HOME/.config/nvim/init.lua       | neovim entrypoint
-git       | https://raw.githubusercontent.com/karshosphere/dotfiles/main/git/config      | $HOME/.gitconfig                  | git identity and aliases
+# name | url | destination | description | requires
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/init.lua              | $HOME/.config/nvim/init.lua                        | neovim config, needs 0.12 or later; plugins install on first start | nvim 0.12
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/binds/keybinds.lua | $HOME/.config/nvim/lua/binds/keybinds.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/binds/vimbinds.lua | $HOME/.config/nvim/lua/binds/vimbinds.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/agentic.lua | $HOME/.config/nvim/lua/plugins/agentic.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/editor.lua | $HOME/.config/nvim/lua/plugins/editor.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/layout.lua | $HOME/.config/nvim/lua/plugins/layout.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/lsp.lua   | $HOME/.config/nvim/lua/plugins/lsp.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/markdown.lua | $HOME/.config/nvim/lua/plugins/markdown.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/navigate.lua | $HOME/.config/nvim/lua/plugins/navigate.lua
+nvim | https://raw.githubusercontent.com/karshosphere/dotfiles/main/nvim/lua/plugins/tmux.lua  | $HOME/.config/nvim/lua/plugins/tmux.lua
+git  | https://raw.githubusercontent.com/karshosphere/dotfiles/main/git/config                 | $HOME/.gitconfig                                   | git identity and aliases
+git  | https://raw.githubusercontent.com/karshosphere/dotfiles/main/git/global_ignore          | $HOME/.config/dotfiles/git/global_ignore

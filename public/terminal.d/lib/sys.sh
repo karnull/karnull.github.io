@@ -103,7 +103,8 @@ sys_place() {
     fi
 
     _tmp="$_dest.tui.$$"
-    if net_download "$_url" "$_tmp" && [ -s "$_tmp" ]; then
+    # Not checked for size: an empty file can be a real config (nvim requires an empty module).
+    if net_download "$_url" "$_tmp"; then
         mv "$_tmp" "$_dest" && ui_ok "$_dest"
         return 0
     fi
@@ -160,4 +161,47 @@ sys_row() {
         { name = $1; gsub(/^[ \t]+|[ \t]+$/, "", name)
           if (name == want) { print; exit } }
     ' "$1"
+}
+
+# sys_rows <file> <name> -- every catalog line whose first field is <name>
+sys_rows() {
+    awk -F'|' -v want="$2" '
+        /^[[:space:]]*#/ { next }
+        /^[[:space:]]*$/ { next }
+        { name = $1; gsub(/^[ \t]+|[ \t]+$/, "", name)
+          if (name == want) print }
+    ' "$1"
+}
+
+# sys_names <file> -- each distinct catalog name, in order
+sys_names() {
+    awk -F'|' '
+        /^[[:space:]]*#/ { next }
+        /^[[:space:]]*$/ { next }
+        { name = $1; gsub(/^[ \t]+|[ \t]+$/, "", name)
+          if (!(name in seen)) { seen[name] = 1; print name } }
+    ' "$1"
+}
+
+# sys_requires "<command> <minimum version>" -- false only when an older version is installed
+sys_requires() {
+    [ -n "$1" ] || return 0
+    _req_cmd=${1%% *}
+    _req_min=${1#* }
+    if ! sys_has "$_req_cmd"; then
+        ui_warn "needs $_req_cmd $_req_min or later, which is not installed here"
+        return 0
+    fi
+    _req_have=$("$_req_cmd" --version 2>/dev/null |
+        awk 'match($0, /[0-9]+\.[0-9]+(\.[0-9]+)?/) { print substr($0, RSTART, RLENGTH); exit }')
+    awk -v have="$_req_have" -v min="$_req_min" 'BEGIN {
+        split(have, h, "."); split(min, m, ".")
+        for (i = 1; i <= 3; i++) {
+            if (h[i] + 0 > m[i] + 0) exit 0
+            if (h[i] + 0 < m[i] + 0) exit 1
+        }
+        exit 0
+    }' && return 0
+    ui_err "needs $_req_cmd $_req_min or later; this host has ${_req_have:-an unknown version}"
+    return 1
 }
