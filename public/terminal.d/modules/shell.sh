@@ -88,9 +88,11 @@ shell_main() {
         { IFS= read -r _input < /dev/tty; } 2>/dev/null || { UI_NOPAUSE=0; TUI_EXIT=1; return 0; }
         printf '%s' "$C_RESET"
 
-        # Word splitting is what we want here.
+        # Word splitting is what we want here, but not globbing against the visitor's directory.
+        set -f
         # shellcheck disable=SC2086
         set -- $_input
+        set +f
         _cmd=${1:-}
         [ $# -gt 0 ] && shift
 
