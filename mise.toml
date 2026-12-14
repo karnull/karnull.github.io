@@ -1,7 +1,6 @@
 [tools]
-node = "latest"
-npm = "latest"
+node = "26.14.0"
+npm = "11.21.3"
 
 [shell_alias]
 run = 'npm run dev'
-debug = 'npm audit fix --force'

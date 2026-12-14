@@ -11,6 +11,7 @@ const AudioPlayer = ({ src }: AudioPlayerProps) => {
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -73,9 +74,13 @@ const AudioPlayer = ({ src }: AudioPlayerProps) => {
         setVolume(DEFAULT_VOLUME);
         audio.volume = DEFAULT_VOLUME;
       }
-      audio.play().then(() => {
-        setIsPlaying(true);
-      });
+      audio
+        .play()
+        .then(() => {
+          setPlaybackFailed(false);
+          setIsPlaying(true);
+        })
+        .catch(() => setPlaybackFailed(true));
     } else {
       audio.pause();
       setIsPlaying(false);
@@ -173,6 +178,7 @@ const AudioPlayer = ({ src }: AudioPlayerProps) => {
           onClick={togglePlayPause}
           className="w-12 h-12 border border-primary/50 bg-background/80 backdrop-blur-xs flex items-center justify-center hover:border-primary hover:bg-primary/10 transition-all duration-300 group relative"
           aria-label={isPlaying ? "Pause" : "Play"}
+          title={playbackFailed ? "Playback failed, try again" : undefined}
         >
           {/* Corner accents */}
           <div className="absolute -top-px -left-px w-2 h-2 border-t border-l border-primary" />

@@ -73,13 +73,21 @@ Modules are sourced, not executed, so they share `ui_*`, `net_*` and `sys_*`.
 Pipe-separated, `#` for comments, whitespace around fields is trimmed. The
 first field is the name, and it is what `sys_row` looks up. Add a row and it
 appears in the menus, the REPL listings and the one-shot commands at once --
-no code change.
+no code change. A config made of several files takes one row per file, all
+under the same name; the menus show it once, and every file is downloaded,
+and any existing one backed up, before any of them is replaced. A config's
+first row can name a requirement in a fifth field, such as `nvim 0.12`; an
+older version on the host stops the install before anything is written. A
+sixth field names a follow-up step, built into `install.sh`, to run once
+every file is in place. The only one is `git-include <file>`, which adds the
+file as an include at the top of the visitor's global git config, so their own
+settings still win wherever the two disagree.
 
-`configs.list` points at `github.com/karnull/dotfiles`, which is where those
-files are headed rather than where they all live today. Every row is checked
-with a HEAD request before anything is written, so rows whose source is not
-there yet show as unavailable instead of installing an error page. Fix the
-URLs in that file as the repo fills out.
+`configs.list` points at `github.com/karshosphere/dotfiles`. Every row is
+checked with a HEAD request before anything is written, so a row whose source
+has gone shows as unavailable instead of installing an error page. Only list
+configs that work on their own once copied; anything that needs the rest of
+the dotfiles checkout beside it does not belong here.
 
 ## Rules the code follows
 

@@ -49,5 +49,6 @@ whoami_report() {
     ui_kv "public" "$_wan"
 
     printf '\n'
-    ui_note "none of this leaves your machine -- it is printed, not sent"
+    ui_note "the public address is looked up at ifconfig.me (api.ipify.org as a fallback),"
+    ui_note "which sees the request -- everything else is read from this machine"
 }

@@ -17,6 +17,7 @@
 #   TERMINAL_ASCII=1                      no nerd-font glyphs
 #   TERMINAL_QUICK=1                      skip the jack-in sequence
 
+# No -e: a menu loop has to survive commands that fail, and checks each one itself.
 set -u
 
 TUI_VERSION="2.0.0"
@@ -31,8 +32,7 @@ if [ -z "$TUI_LOCAL" ] && [ -f "${0:-}" ] && [ -f "$(dirname -- "$0")/terminal.d
     TUI_LOCAL="$(dirname -- "$0")/terminal.d"
 fi
 
-TUI_CACHE="${TMPDIR:-/tmp}/karsh-terminal.$$"
-mkdir -p "$TUI_CACHE" 2>/dev/null || {
+TUI_CACHE=$(mktemp -d "${TMPDIR:-/tmp}/karsh-terminal.XXXXXX" 2>/dev/null) || {
     echo "terminal: cannot create cache dir" >&2
     exit 1
 }
@@ -124,9 +124,11 @@ if [ $# -gt 0 ]; then
         install)  net_module install && install_cmd "$@" ;;
         shell)    net_module shell   && shell_main ;;
         menu)     : ;;
-        *)        tui_usage; exit 0 ;;
+        help | -h | --help) tui_usage; exit 0 ;;
+        *)        tui_usage >&2; exit 2 ;;
     esac
-    [ "$_sub" != "menu" ] && exit 0
+    _status=$?
+    [ "$_sub" != "menu" ] && exit "$_status"
 fi
 
 if ! tui_interactive; then

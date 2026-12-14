@@ -2,19 +2,38 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "group:all"
+    "group:all",
+    "helpers:pinGitHubActionDigests"
   ],
   "timezone": "Australia/Melbourne",
   "schedule": ["before 6am on sunday"],
   "updateNotScheduled": false,
   "constraints": {
-    "npm": "<13"
+    "npm": "<12"
   },
   "packageRules": [
     {
       "description": "typescript-eslint does not support TypeScript 7 yet",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
+    },
+    {
+      "description": "npm 12 cannot install Tailwind 4's wasm engine package",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["npm"],
+      "allowedVersions": "<12"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "versions marked with a renovate comment on the line above",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+(?:ARG |ENV )?[\\w-]+[:=] *\"?(?<currentValue>[^\\s\"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\"?"
+      ]
     }
   ]
 }
