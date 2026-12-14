@@ -75,11 +75,11 @@ first field is the name, and it is what `sys_row` looks up. Add a row and it
 appears in the menus, the REPL listings and the one-shot commands at once --
 no code change.
 
-`configs.list` points at `github.com/karnull/dotfiles`, which is where those
-files are headed rather than where they all live today. Every row is checked
-with a HEAD request before anything is written, so rows whose source is not
-there yet show as unavailable instead of installing an error page. Fix the
-URLs in that file as the repo fills out.
+`configs.list` points at `github.com/karshosphere/dotfiles`. Every row is
+checked with a HEAD request before anything is written, so a row whose source
+has gone shows as unavailable instead of installing an error page. Only list
+configs that work on their own once copied; anything that needs the rest of
+the dotfiles checkout beside it does not belong here.
 
 ## Rules the code follows
 
