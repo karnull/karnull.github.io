@@ -17,6 +17,7 @@
 #   TERMINAL_ASCII=1                      no nerd-font glyphs
 #   TERMINAL_QUICK=1                      skip the jack-in sequence
 
+# No -e: a menu loop has to survive commands that fail, and checks each one itself.
 set -u
 
 TUI_VERSION="2.0.0"
