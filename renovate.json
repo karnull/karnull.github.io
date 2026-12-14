@@ -16,6 +16,12 @@
       "description": "typescript-eslint does not support TypeScript 7 yet",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7"
+    },
+    {
+      "description": "npm 12 cannot install Tailwind 4's wasm engine package",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["npm"],
+      "allowedVersions": "<12"
     }
   ],
   "customManagers": [
