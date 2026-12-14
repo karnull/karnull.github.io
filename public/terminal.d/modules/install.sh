@@ -174,7 +174,7 @@ install_configs_menu() {
 
         set --
         _seen=' '
-        while IFS='|' read -r _n _url _dest _desc _req; do
+        while IFS='|' read -r _n _url _dest _desc _req _then; do
             case "$_n" in '' | \#*) continue ;; esac
             sys_trim "$_n";    _n=$TRIMMED
             case "$_seen" in *" $_n "*) continue ;; esac
@@ -216,12 +216,18 @@ $_rows
 ROWS
     _req=$(sys_field "$(printf '%s\n' "$_rows" | head -n 1)" 5)
     [ -n "$_req" ] && ui_kv "requires" "$_req or later"
+    _then=$(sys_field "$(printf '%s\n' "$_rows" | head -n 1)" 6)
+    case "$_then" in
+        '') ;;
+        git-include\ *) ui_kv "then" "include ${_then#git-include } at the top of your git config, so your own settings win" ;;
+        *) ui_kv "then" "$_then" ;;
+    esac
 
     install_config_ready "$_rows" || { ui_pause; return 1; }
 
     _rc=1
     if ui_confirm "install $2 config?"; then
-        install_config_write "$_rows" && _rc=0
+        install_config_write "$_rows" && install_config_then "$_rows" && _rc=0
     else
         ui_note "skipped"
     fi
@@ -298,6 +304,75 @@ $1
 ROWS
 }
 
+# install_config_then <rows> -- run the first row's follow-up step, if it names one
+install_config_then() {
+    _then=$(sys_field "$(printf '%s\n' "$1" | head -n 1)" 6)
+    case "$_then" in
+        '') return 0 ;;
+        git-include\ *) install_git_include "${_then#git-include }" ;;
+        *)
+            ui_err "unknown follow-up step: $_then"
+            return 1
+            ;;
+    esac
+}
+
+# install_git_included <config> <path> -- true if <config> already includes <path>
+install_git_included() {
+    [ -f "$1" ] || return 1
+    if sys_has git; then
+        git config --file "$1" --get-all include.path 2>/dev/null | grep -qxF "$2"
+    else
+        # Without git, look for the exact line install_git_include writes.
+        grep -qF "path = $2" "$1"
+    fi
+}
+
+# install_git_include <path> -- include <path> first in the visitor's global git config
+# Not git config --add: that appends, and an include applies where it sits, so ours would override theirs.
+install_git_include() {
+    _inc=$1
+    # git reads the XDG file before ~/.gitconfig, so the top of whichever comes first is the earliest point.
+    _gc="${XDG_CONFIG_HOME:-$HOME/.config}/git/config"
+    [ -f "$_gc" ] || _gc="$HOME/.gitconfig"
+
+    if install_git_included "$_gc" "$_inc"; then
+        ui_ok "already included from $_gc"
+        return 0
+    fi
+    if sys_dry; then
+        ui_note "dry-run: include $_inc at the top of $_gc"
+        return 0
+    fi
+
+    _tmp="$_gc.tui.$$"
+    {
+        printf '[include]\n\tpath = %s\n\n' "$_inc"
+        if [ -f "$_gc" ]; then cat "$_gc"; fi
+    } > "$_tmp" || {
+        rm -f "$_tmp"
+        ui_err "cannot write next to $_gc"
+        return 1
+    }
+    if [ -f "$_gc" ]; then
+        _bak="$_gc.bak.$(date +%Y%m%d%H%M%S)"
+        cp "$_gc" "$_bak" 2>/dev/null || {
+            rm -f "$_tmp"
+            ui_err "cannot back up $_gc -- leaving it untouched"
+            return 1
+        }
+        ui_note "backed up -> $_bak"
+    fi
+    # Written through rather than moved, so a symlinked config keeps its link and its permissions.
+    if ! cat "$_tmp" > "$_gc"; then
+        rm -f "$_tmp"
+        ui_err "cannot write $_gc"
+        return 1
+    fi
+    rm -f "$_tmp"
+    ui_ok "included $_inc from $_gc"
+}
+
 install_configs_all() {
     ui_head "install / configs / all"
     ui_confirm "write every available config?" || { ui_note "skipped"; ui_pause; return 0; }
@@ -306,7 +381,8 @@ install_configs_all() {
         ui_info "$_n"
         _rows=$(sys_rows "$1" "$_n")
         if install_config_ready "$_rows"; then
-            install_config_write "$_rows" || ui_note "  ($_n not installed)"
+            { install_config_write "$_rows" && install_config_then "$_rows"; } ||
+                ui_note "  ($_n not installed)"
         else
             ui_note "  ($_n skipped)"
         fi

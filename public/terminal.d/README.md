@@ -77,7 +77,11 @@ no code change. A config made of several files takes one row per file, all
 under the same name; the menus show it once, and every file is downloaded,
 and any existing one backed up, before any of them is replaced. A config's
 first row can name a requirement in a fifth field, such as `nvim 0.12`; an
-older version on the host stops the install before anything is written.
+older version on the host stops the install before anything is written. A
+sixth field names a follow-up step, built into `install.sh`, to run once
+every file is in place. The only one is `git-include <file>`, which adds the
+file as an include at the top of the visitor's global git config, so their own
+settings still win wherever the two disagree.
 
 `configs.list` points at `github.com/karshosphere/dotfiles`. Every row is
 checked with a HEAD request before anything is written, so a row whose source
