@@ -57,16 +57,10 @@ const CodePostCard = ({ post }: { post: CodePost }) => (
 );
 
 const Codebase = () => {
-  const [openGrades, setOpenGrades] = useState<Record<Grade, boolean>>({
-    projects: true,
-    plugins: false,
-    scripts: false,
-    templates: false,
-    contributions: false,
-  });
+  const [openGrade, setOpenGrade] = useState<Grade | null>("projects");
 
   const toggleGrade = (grade: Grade) => {
-    setOpenGrades((prev) => ({ ...prev, [grade]: !prev[grade] }));
+    setOpenGrade((prev) => (prev === grade ? null : grade));
   };
 
   return (
@@ -85,7 +79,7 @@ const Codebase = () => {
           return (
             <Collapsible
               key={grade}
-              open={openGrades[grade]}
+              open={openGrade === grade}
               onOpenChange={() => toggleGrade(grade)}
               className="mt-10"
             >
@@ -98,7 +92,7 @@ const Codebase = () => {
                   <div className="flex-1 h-px bg-primary/20" />
                   <ChevronDown
                     className={`w-5 h-5 text-primary/60 transition-transform duration-200 ${
-                      openGrades[grade] ? "rotate-0" : "-rotate-90"
+                      openGrade === grade ? "rotate-0" : "-rotate-90"
                     }`}
                   />
                 </div>
