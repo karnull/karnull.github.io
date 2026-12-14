@@ -54,6 +54,9 @@ const ImageSlideshow = ({ images, interval = 4000 }: ImageSlideshowProps) => {
         {images.map((_, index) => (
           <button
             key={index}
+            type="button"
+            aria-label={`Show photo ${index + 1}`}
+            aria-current={index === currentIndex}
             onClick={() => setCurrentIndex(index)}
             className={`w-2 h-2 transition-colors ${
               index === currentIndex ? "bg-primary" : "bg-primary/30"
