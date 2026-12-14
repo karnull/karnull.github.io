@@ -129,9 +129,9 @@ const PostCard = ({ heading, paragraph, images, year }: PostCardProps) => {
           {year}
         </span>
       </div>
-      <p className="text-foreground/70 font-mono text-sm leading-relaxed mb-6">
+      <div className="text-foreground/70 font-mono text-sm leading-relaxed mb-6">
         {parseParagraph(paragraph)}
-      </p>
+      </div>
       {validImages.length > 0 && (
         <div className="relative aspect-video overflow-hidden border border-primary/20">
           {validImages.map((img, index) => (
