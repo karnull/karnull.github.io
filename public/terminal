@@ -31,8 +31,7 @@ if [ -z "$TUI_LOCAL" ] && [ -f "${0:-}" ] && [ -f "$(dirname -- "$0")/terminal.d
     TUI_LOCAL="$(dirname -- "$0")/terminal.d"
 fi
 
-TUI_CACHE="${TMPDIR:-/tmp}/karsh-terminal.$$"
-mkdir -p "$TUI_CACHE" 2>/dev/null || {
+TUI_CACHE=$(mktemp -d "${TMPDIR:-/tmp}/karsh-terminal.XXXXXX" 2>/dev/null) || {
     echo "terminal: cannot create cache dir" >&2
     exit 1
 }
