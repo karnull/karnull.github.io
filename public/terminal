@@ -123,9 +123,11 @@ if [ $# -gt 0 ]; then
         install)  net_module install && install_cmd "$@" ;;
         shell)    net_module shell   && shell_main ;;
         menu)     : ;;
-        *)        tui_usage; exit 0 ;;
+        help | -h | --help) tui_usage; exit 0 ;;
+        *)        tui_usage >&2; exit 2 ;;
     esac
-    [ "$_sub" != "menu" ] && exit 0
+    _status=$?
+    [ "$_sub" != "menu" ] && exit "$_status"
 fi
 
 if ! tui_interactive; then

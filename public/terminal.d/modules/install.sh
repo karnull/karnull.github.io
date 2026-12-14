@@ -117,12 +117,14 @@ install_tool_one() {
 
     ui_kv "package" "$_pkg"
     ui_kv "command" "$_cmd"
+    _rc=1
     if ui_confirm "run it?"; then
-        sys_exec "$_cmd"
+        sys_exec "$_cmd" && _rc=0
     else
         ui_note "skipped"
     fi
     ui_pause
+    return $_rc
 }
 
 install_tools_all() {
@@ -217,12 +219,14 @@ ROWS
 
     install_config_ready "$_rows" || { ui_pause; return 1; }
 
+    _rc=1
     if ui_confirm "install $2 config?"; then
-        install_config_write "$_rows"
+        install_config_write "$_rows" && _rc=0
     else
         ui_note "skipped"
     fi
     ui_pause
+    return $_rc
 }
 
 # install_config_ready <rows> -- every source exists and the first row's requirement is met
@@ -362,15 +366,18 @@ install_script_one() {
     ui_kv "source" "$_url"
     ui_kv "target" "$_dest"
 
+    _rc=1
     if ui_confirm "install $2?"; then
         mkdir -p "$INSTALL_BIN" 2>/dev/null
         if sys_place "$_url" "$_dest"; then
-            sys_dry || chmod +x "$_dest" 2>/dev/null
+            _rc=0
+            sys_dry || chmod +x "$_dest" 2>/dev/null || _rc=1
         fi
     else
         ui_note "skipped"
     fi
     ui_pause
+    return $_rc
 }
 
 install_scripts_all() {
@@ -401,7 +408,7 @@ install_cmd() {
         script | scripts) _f=$(net_data scripts); _dfield=4 ;;
         *)
             ui_err "usage: install <tools|configs|scripts> [name ...]"
-            return 1
+            return 2
             ;;
     esac
     [ -n "$_f" ] || { ui_err "catalog unavailable"; return 1; }
@@ -411,17 +418,20 @@ install_cmd() {
         return 0
     fi
 
+    _status=0
     for _name in "$@"; do
         if [ -z "$(sys_row "$_f" "$_name")" ]; then
             ui_err "unknown entry: $_name"
+            _status=1
             continue
         fi
         case "$_kind" in
             tool | tools)     install_tool_one "$_f" "$_name" ;;
             config | configs) install_config_one "$_f" "$_name" ;;
             script | scripts) install_script_one "$_f" "$_name" ;;
-        esac
+        esac || _status=1
     done
+    return $_status
 }
 
 install_list() {

@@ -65,10 +65,12 @@ shell_list() {
             ;;
         '')
             ui_err "usage: list <tools|configs|scripts|projects>"
+            return 2
             ;;
         *)
             ui_err "unknown catalog: $1"
             ui_note "try: tools, configs, scripts, projects"
+            return 2
             ;;
     esac
 }
