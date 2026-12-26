@@ -9,7 +9,7 @@
   "schedule": ["before 6am on sunday"],
   "updateNotScheduled": false,
   "constraints": {
-    "npm": "<12"
+    "npm": "<13"
   },
   "packageRules": [
     {
